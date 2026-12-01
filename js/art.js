@@ -244,7 +244,7 @@ export const NAME_ART = [
   [/毛克利/, 'mowgli'], [/阿克拉/, 'akela'], [/拉克莎|狼媽媽/, 'raksha'], [/狼爸爸|灰兄弟|灰狼|溫托拉/, 'greywolf'],
   [/伯魯/, 'baloo'], [/巴希拉/, 'bagheera'], [/白眼鏡蛇/, 'cobra'], [/卡阿/, 'kaa'], [/哈蒂|哈帝/, 'hathi'],
   [/邪漢|老虎|叛變派/, 'tiger'], [/塔巴基|豺狼/, 'jackal'], [/猴/, 'monkey'], [/飛鳶|智兒/, 'kite'],
-  [/梅蘇亞|美修娃/, 'messua'], [/巴爾德歐|獵人|長老/, 'elder'], [/巫師/, 'sorcerer'], [/水牛|拉瑪/, 'buffalo'],
+  [/梅蘇亞/, 'messua'], [/巴爾德歐|獵人|長老/, 'elder'], [/巫師/, 'sorcerer'], [/水牛|拉瑪/, 'buffalo'],
   [/紅狗/, 'dhole'], [/黃蜂/, 'wasp'], [/秘寶/, 'treasure'], [/最後的考驗|升團線/, 'storm']
 ];
 export function artKey(icon, name = '') {

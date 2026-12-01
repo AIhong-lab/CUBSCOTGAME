@@ -47,7 +47,33 @@ body.easy-mode #tut-body p { font-size: 1rem; line-height: 1.7; }
 .breathe { animation: breathe 2.2s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes flicker { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.1) translateY(-1px); } }
 .flicker { animation: flicker .45s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
-@media (prefers-reduced-motion: reduce) { .breathe, .flicker { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .breathe, .flicker, .cute-hop { animation: none !important; } }
+/* 標準版 HUD 字級至少 12–13px */
+#hud-rank { font-size: 13px; line-height: 1.25; }
+#hud-hp-txt { font-size: 12px; line-height: 1.2; }
+#btn-arcade, #btn-bag { font-size: 13px; line-height: 1.2; }
+/* 教學、朗讀、音效：圖示維持約 28px，外圍熱區約 44×44，避免把狀態列撐開 */
+.hud-hit { position: relative; width: 1.75rem; height: 1.75rem; }
+.hud-hit::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+/* 瀏海與底部橫條：內容避開安全區域 */
+.game-shell > header {
+  padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+  padding-left: max(0.625rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.625rem, env(safe-area-inset-right, 0px));
+}
+#stage-area {
+  padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
 .rpg-box {
   background: rgba(17, 34, 24, 0.96);
   border: 3px solid #fbbf24;

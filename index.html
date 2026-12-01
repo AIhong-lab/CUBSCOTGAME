@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>叢林奇談：幼童軍互動探險 RPG</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/game.css" />
@@ -19,25 +19,26 @@
             <span class="font-black text-sm text-amber-300" id="hud-lv">Lv.1</span>
             <span class="text-xs text-emerald-200 font-bold" id="hud-ch-num">(1/12)</span>
           </div>
-          <div class="font-black text-[11px] leading-tight truncate" id="hud-rank">剛入團</div>
+          <div class="font-black leading-tight truncate" id="hud-rank">剛入團</div>
           <div class="flex items-center gap-1 mt-0.5">
             <div class="w-9 h-2 bg-black/40 rounded-full overflow-hidden shrink-0">
               <div id="hud-hp-bar" class="h-full bg-rose-500 transition-all duration-300" style="width: 100%"></div>
             </div>
-            <span id="hud-hp-txt" class="text-[10px] font-bold text-rose-200 whitespace-nowrap">100/100</span>
+            <span id="hud-hp-txt" class="font-bold text-rose-200 whitespace-nowrap">100/100</span>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
-        <button id="btn-arcade" type="button" class="shrink-0 whitespace-nowrap px-2 py-1.5 rounded-lg bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/60 text-emerald-100 text-[11px] font-black">
+        <button id="btn-arcade" type="button" class="shrink-0 whitespace-nowrap px-2 py-1.5 rounded-lg bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/60 text-emerald-100 font-black">
           🎮<span class="max-[400px]:hidden"> 團康</span>
         </button>
-        <button id="btn-bag" type="button" class="shrink-0 whitespace-nowrap px-2 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/60 text-amber-200 text-[11px] font-black">
+        <button id="btn-bag" type="button" class="shrink-0 whitespace-nowrap px-2 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/60 text-amber-200 font-black">
           🎖️ <span id="bag-count">0/28</span>
         </button>
-        <button id="btn-tutorial" type="button" title="新手教學" class="shrink-0 w-7 h-7 rounded-lg bg-sky-500/30 hover:bg-sky-500/45 border border-sky-300/60 flex items-center justify-center text-xs font-black">❓</button>
-        <button id="btn-sound" type="button" class="shrink-0 w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs">🔊</button>
+        <button id="btn-tutorial" type="button" title="新手教學" aria-label="新手教學" class="hud-hit shrink-0 rounded-lg bg-sky-500/30 hover:bg-sky-500/45 border border-sky-300/60 flex items-center justify-center text-xs font-black">❓</button>
+        <button id="btn-tts" type="button" class="hud-hit shrink-0 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/50 flex items-center justify-center text-xs" aria-pressed="false" aria-label="朗讀：關閉">🙊</button>
+        <button id="btn-sound" type="button" class="hud-hit shrink-0 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs" aria-pressed="true" aria-label="音效：開啟">🔊</button>
       </div>
     </header>
 
@@ -373,11 +374,11 @@
         </div>
       </div>
 
-      <!-- Starfire 3-Choice Upgrade Modal (Roguelite Level-Up) -->
+      <!-- 營火成長三選一升級視窗 -->
       <div id="upgrade-modal" style="background: rgba(8, 20, 14, 0.94);" class="absolute inset-0 z-50 hidden flex-col items-center justify-center p-5 text-white">
         <div class="w-full max-w-[360px] bg-[#142e21] border-2 border-amber-400 rounded-3xl p-4 shadow-2xl space-y-3">
           <div class="text-center">
-            <div class="text-xs font-black tracking-wider text-amber-300">✨ STARFIRE UPGRADE</div>
+            <div class="text-xs font-black tracking-wider text-amber-300">🔥 營火成長</div>
             <h3 id="upgrade-title" class="text-lg font-black text-white mt-0.5">營火成長！選一項強化</h3>
           </div>
           <div id="upgrade-choices" class="space-y-2.5"></div>

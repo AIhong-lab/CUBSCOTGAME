@@ -503,6 +503,7 @@ export function paintGradeOpts() {
 document.querySelectorAll('.grade-opt').forEach(btn => btn.addEventListener('click', () => {
   live.selectedEasy = btn.getAttribute('data-grade') === 'easy';
   document.getElementById('grade-warn').classList.add('hidden');
+  if (typeof api.syncAudioToggles === 'function') api.syncAudioToggles();
   if (live.selectedEasy) Speech.say('你選了語音輕鬆版，我會把故事和題目唸給你聽喔！', true);
   Sfx.blip();
   paintGradeOpts();
@@ -516,6 +517,7 @@ export function openSetupModal(onConfirm) {
   live.selectedSquad = live.state.squad || '棕小隊';
   live.selectedTalent = live.state.talent || 'service';
   live.selectedEasy = null; // 新冒險一定要自己選版本，不預設
+  if (typeof api.syncAudioToggles === 'function') api.syncAudioToggles();
   document.getElementById('grade-warn').classList.add('hidden');
   paintGradeOpts();
   document.querySelectorAll('.squad-opt').forEach(b => {
@@ -595,6 +597,7 @@ export function openCertModal() {
   ctx.fillStyle = '#374151';
   ctx.font = '600 17px "Noto Sans TC", sans-serif';
   ctx.fillText(`進程檢核達成：${progCount} / ${PROGRESS_ITEMS.length} 項　｜　《叢林奇談》通關：${clearedCount} / 12 篇`, W / 2, 280);
+  // TODO(團長確認)：證書內文沿用幼童軍銘言「竭盡所能」，尚未核對，文字暫不修改。
   ctx.fillText(`已解鎖 ${badgeCount} 枚${tObj.trackName.replace('路線', '')}，展現「竭盡所能 (Do Your Best)」精神！`, W / 2, 312);
 
   // 徽章列

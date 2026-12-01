@@ -1,6 +1,36 @@
 // 音效（Web Audio）與低年級語音朗讀。
 import { live } from './live.js';
 
+// 朗讀開關與音效分開，存在 jungle_rpg_tts，不寫進遊戲存檔。尚未設定時，語音輕鬆版預設開啟。
+const TTS_KEY = 'jungle_rpg_tts';
+export const Tts = (() => {
+  let stored = null;
+  try {
+    const v = localStorage.getItem(TTS_KEY);
+    if (v === 'on') stored = true;
+    else if (v === 'off') stored = false;
+  } catch (e) {}
+  function defaultOn() {
+    let choosing = null;
+    try { choosing = live.selectedEasy; } catch (e) { choosing = null; }
+    const setup = document.getElementById('setup-modal');
+    const setupOpen = !!(setup && !setup.classList.contains('hidden'));
+    // 報到畫面正在選版本時，跟著這次的選擇；還沒選或已離開，就看目前是不是語音輕鬆版
+    if (setupOpen && (choosing === true || choosing === false)) return choosing === true;
+    try { if (live.state && live.state.easy) return true; } catch (e) {}
+    return false;
+  }
+  return {
+    get enabled() { return stored === null ? defaultOn() : stored; },
+    toggle() {
+      const next = !this.enabled;
+      stored = next;
+      try { localStorage.setItem(TTS_KEY, next ? 'on' : 'off'); } catch (e) {}
+      return next;
+    }
+  };
+})();
+
 // 🐣 低年級模式的語音朗讀（瀏覽器內建，不需網路下載）
 export const Speech = (() => {
   const ok = typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
@@ -19,7 +49,7 @@ export const Speech = (() => {
   return {
     ok,
     say(text, force = false) {
-      if (!ok || (!force && !live.state.easy) || !Sfx.enabled) return;
+      if (!ok || (!force && !live.state.easy) || !Tts.enabled) return;
       last = text;
       try {
         speechSynthesis.cancel();
@@ -32,7 +62,7 @@ export const Speech = (() => {
     },
     // 排在目前這句後面播報，不打斷（戰況、團康提示用）
     add(text) {
-      if (!ok || !live.state.easy || !Sfx.enabled || !text) return;
+      if (!ok || !live.state.easy || !Tts.enabled || !text) return;
       try {
         const u = new SpeechSynthesisUtterance(clean(text));
         u.lang = 'zh-TW';

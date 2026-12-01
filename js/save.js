@@ -140,6 +140,7 @@ export function updateHud() {
   document.getElementById('stat-atk').textContent = eff.atk;
   document.getElementById('stat-def').textContent = eff.def;
   document.getElementById('act-heal').textContent = `🍯 蜂蜜補血 (${live.state.honey})`;
+  if (typeof api.syncAudioToggles === 'function') api.syncAudioToggles();
 }
 
 Object.assign(api, {

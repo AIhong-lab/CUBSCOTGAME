@@ -3,7 +3,7 @@ import { live } from './live.js';
 import { api } from './api.js';
 import './compat.js';
 import './images.js';
-import { Sfx, Speech } from './audio.js';
+import { Sfx, Speech, Tts } from './audio.js';
 import './util.js';
 import './art.js';
 import '../data/progress.js';
@@ -117,6 +117,8 @@ document.getElementById('pc-close').addEventListener('click', () => {
 document.getElementById('btn-setup-cancel').addEventListener('click', () => {
   document.getElementById('setup-modal').classList.add('hidden');
   document.getElementById('setup-modal').classList.remove('flex');
+  live.selectedEasy = null;
+  syncAudioToggles();
 });
 document.getElementById('btn-open-story-from-bag').addEventListener('click', () => {
   bagModal.classList.add('hidden');
@@ -226,11 +228,30 @@ window.addEventListener('keyup', (e) => {
 });
 window.addEventListener('blur', () => keysDown.clear());
 
-document.getElementById('btn-sound').textContent = Sfx.enabled ? '🔊' : '🔇';
-document.getElementById('btn-sound').addEventListener('click', (e) => {
-  const on = Sfx.toggle();
+function syncAudioToggles() {
+  const soundBtn = document.getElementById('btn-sound');
+  const ttsBtn = document.getElementById('btn-tts');
+  if (!soundBtn || !ttsBtn) return;
+  const soundOn = !!Sfx.enabled;
+  const ttsOn = !!Tts.enabled;
+  soundBtn.textContent = soundOn ? '🔊' : '🔇';
+  soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+  soundBtn.setAttribute('aria-label', soundOn ? '音效：開啟' : '音效：關閉');
+  soundBtn.title = soundOn ? '音效：開啟' : '音效：關閉';
+  ttsBtn.textContent = ttsOn ? '🗣️' : '🙊';
+  ttsBtn.setAttribute('aria-pressed', ttsOn ? 'true' : 'false');
+  ttsBtn.setAttribute('aria-label', ttsOn ? '朗讀：開啟' : '朗讀：關閉');
+  ttsBtn.title = ttsOn ? '朗讀：開啟' : '朗讀：關閉';
+}
+syncAudioToggles();
+document.getElementById('btn-sound').addEventListener('click', () => {
+  Sfx.toggle();
+  syncAudioToggles();
+});
+document.getElementById('btn-tts').addEventListener('click', () => {
+  const on = Tts.toggle();
   if (!on) Speech.stop();
-  e.currentTarget.textContent = on ? '🔊' : '🔇';
+  syncAudioToggles();
 });
 document.getElementById('btn-tutorial').addEventListener('click', () => {
   if (api.topModalOpen()) return;
@@ -350,6 +371,7 @@ Object.assign(api, {
   startChapter,
   returnFromArcade,
   showTitleScreen,
+  syncAudioToggles,
 });
 
 // 原本的 function 宣告在一般 script 會變成全域，inline 事件才找得到。
@@ -357,4 +379,5 @@ Object.assign(window, {
   startChapter,
   returnFromArcade,
   showTitleScreen,
+  syncAudioToggles,
 });
