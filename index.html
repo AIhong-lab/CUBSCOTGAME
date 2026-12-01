@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>叢林奇談：幼童軍互動探險 RPG</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap');
@@ -54,7 +54,33 @@
     .breathe { animation: breathe 2.2s ease-in-out infinite; transform-origin: 50% 100%; }
     @keyframes flicker { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.1) translateY(-1px); } }
     .flicker { animation: flicker .45s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
-    @media (prefers-reduced-motion: reduce) { .breathe, .flicker { animation: none !important; } }
+    @media (prefers-reduced-motion: reduce) { .breathe, .flicker, .cute-hop { animation: none !important; } }
+    /* 標準版 HUD 字級至少 12–13px */
+    #hud-rank { font-size: 13px; line-height: 1.25; }
+    #hud-hp-txt { font-size: 12px; line-height: 1.2; }
+    #btn-arcade, #btn-bag { font-size: 13px; line-height: 1.2; }
+    /* 教學、朗讀、音效：圖示維持約 28px，外圍熱區約 44×44，避免把狀態列撐開 */
+    .hud-hit { position: relative; width: 1.75rem; height: 1.75rem; }
+    .hud-hit::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%, -50%);
+    }
+    /* 瀏海與底部橫條：內容避開安全區域 */
+    .game-shell > header {
+      padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+      padding-left: max(0.625rem, env(safe-area-inset-left, 0px));
+      padding-right: max(0.625rem, env(safe-area-inset-right, 0px));
+    }
+    #stage-area {
+      padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+      padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    }
     .rpg-box {
       background: rgba(17, 34, 24, 0.96);
       border: 3px solid #fbbf24;
@@ -74,25 +100,26 @@
             <span class="font-black text-sm text-amber-300" id="hud-lv">Lv.1</span>
             <span class="text-xs text-emerald-200 font-bold" id="hud-ch-num">(1/12)</span>
           </div>
-          <div class="font-black text-[11px] leading-tight truncate" id="hud-rank">剛入團</div>
+          <div class="font-black leading-tight truncate" id="hud-rank">剛入團</div>
           <div class="flex items-center gap-1 mt-0.5">
             <div class="w-9 h-2 bg-black/40 rounded-full overflow-hidden shrink-0">
               <div id="hud-hp-bar" class="h-full bg-rose-500 transition-all duration-300" style="width: 100%"></div>
             </div>
-            <span id="hud-hp-txt" class="text-[10px] font-bold text-rose-200 whitespace-nowrap">100/100</span>
+            <span id="hud-hp-txt" class="font-bold text-rose-200 whitespace-nowrap">100/100</span>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
-        <button id="btn-arcade" type="button" class="shrink-0 whitespace-nowrap px-2 py-1.5 rounded-lg bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/60 text-emerald-100 text-[11px] font-black">
+        <button id="btn-arcade" type="button" class="shrink-0 whitespace-nowrap px-2 py-1.5 rounded-lg bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/60 text-emerald-100 font-black">
           🎮<span class="max-[400px]:hidden"> 團康</span>
         </button>
-        <button id="btn-bag" type="button" class="shrink-0 whitespace-nowrap px-2 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/60 text-amber-200 text-[11px] font-black">
+        <button id="btn-bag" type="button" class="shrink-0 whitespace-nowrap px-2 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/60 text-amber-200 font-black">
           🎖️ <span id="bag-count">0/28</span>
         </button>
-        <button id="btn-tutorial" type="button" title="新手教學" class="shrink-0 w-7 h-7 rounded-lg bg-sky-500/30 hover:bg-sky-500/45 border border-sky-300/60 flex items-center justify-center text-xs font-black">❓</button>
-        <button id="btn-sound" type="button" class="shrink-0 w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs">🔊</button>
+        <button id="btn-tutorial" type="button" title="新手教學" aria-label="新手教學" class="hud-hit shrink-0 rounded-lg bg-sky-500/30 hover:bg-sky-500/45 border border-sky-300/60 flex items-center justify-center text-xs font-black">❓</button>
+        <button id="btn-tts" type="button" class="hud-hit shrink-0 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/50 flex items-center justify-center text-xs" aria-pressed="false" aria-label="朗讀：關閉">🙊</button>
+        <button id="btn-sound" type="button" class="hud-hit shrink-0 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs" aria-pressed="true" aria-label="音效：開啟">🔊</button>
       </div>
     </header>
 
@@ -428,11 +455,11 @@
         </div>
       </div>
 
-      <!-- Starfire 3-Choice Upgrade Modal (Roguelite Level-Up) -->
+      <!-- 營火成長三選一升級視窗 -->
       <div id="upgrade-modal" style="background: rgba(8, 20, 14, 0.94);" class="absolute inset-0 z-50 hidden flex-col items-center justify-center p-5 text-white">
         <div class="w-full max-w-[360px] bg-[#142e21] border-2 border-amber-400 rounded-3xl p-4 shadow-2xl space-y-3">
           <div class="text-center">
-            <div class="text-xs font-black tracking-wider text-amber-300">✨ STARFIRE UPGRADE</div>
+            <div class="text-xs font-black tracking-wider text-amber-300">🔥 營火成長</div>
             <h3 id="upgrade-title" class="text-lg font-black text-white mt-0.5">營火成長！選一項強化</h3>
           </div>
           <div id="upgrade-choices" class="space-y-2.5"></div>
@@ -512,6 +539,36 @@
       };
     }
 
+    // 朗讀開關與音效分開，存在 jungle_rpg_tts，不寫進遊戲存檔。尚未設定時，語音輕鬆版預設開啟。
+    const TTS_KEY = 'jungle_rpg_tts';
+    const Tts = (() => {
+      let stored = null;
+      try {
+        const v = localStorage.getItem(TTS_KEY);
+        if (v === 'on') stored = true;
+        else if (v === 'off') stored = false;
+      } catch (e) {}
+      function defaultOn() {
+        let choosing = null;
+        try { choosing = selectedEasy; } catch (e) { choosing = null; }
+        const setup = document.getElementById('setup-modal');
+        const setupOpen = !!(setup && !setup.classList.contains('hidden'));
+        // 報到畫面正在選版本時，跟著這次的選擇；還沒選或已離開，就看目前是不是語音輕鬆版
+        if (setupOpen && (choosing === true || choosing === false)) return choosing === true;
+        try { if (state && state.easy) return true; } catch (e) {}
+        return false;
+      }
+      return {
+        get enabled() { return stored === null ? defaultOn() : stored; },
+        toggle() {
+          const next = !this.enabled;
+          stored = next;
+          try { localStorage.setItem(TTS_KEY, next ? 'on' : 'off'); } catch (e) {}
+          return next;
+        }
+      };
+    })();
+
     // 🐣 低年級模式的語音朗讀（瀏覽器內建，不需網路下載）
     const Speech = (() => {
       const ok = typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
@@ -530,7 +587,7 @@
       return {
         ok,
         say(text, force = false) {
-          if (!ok || (!force && !state.easy) || !Sfx.enabled) return;
+          if (!ok || (!force && !state.easy) || !Tts.enabled) return;
           last = text;
           try {
             speechSynthesis.cancel();
@@ -543,7 +600,7 @@
         },
         // 排在目前這句後面播報，不打斷（戰況、團康提示用）
         add(text) {
-          if (!ok || !state.easy || !Sfx.enabled || !text) return;
+          if (!ok || !state.easy || !Tts.enabled || !text) return;
           try {
             const u = new SpeechSynthesisUtterance(clean(text));
             u.lang = 'zh-TW';
@@ -818,7 +875,7 @@
       [/毛克利/, 'mowgli'], [/阿克拉/, 'akela'], [/拉克莎|狼媽媽/, 'raksha'], [/狼爸爸|灰兄弟|灰狼|溫托拉/, 'greywolf'],
       [/伯魯/, 'baloo'], [/巴希拉/, 'bagheera'], [/白眼鏡蛇/, 'cobra'], [/卡阿/, 'kaa'], [/哈蒂|哈帝/, 'hathi'],
       [/邪漢|老虎|叛變派/, 'tiger'], [/塔巴基|豺狼/, 'jackal'], [/猴/, 'monkey'], [/飛鳶|智兒/, 'kite'],
-      [/梅蘇亞|美修娃/, 'messua'], [/巴爾德歐|獵人|長老/, 'elder'], [/巫師/, 'sorcerer'], [/水牛|拉瑪/, 'buffalo'],
+      [/梅蘇亞/, 'messua'], [/巴爾德歐|獵人|長老/, 'elder'], [/巫師/, 'sorcerer'], [/水牛|拉瑪/, 'buffalo'],
       [/紅狗/, 'dhole'], [/黃蜂/, 'wasp'], [/秘寶/, 'treasure'], [/最後的考驗|升團線/, 'storm']
     ];
     function artKey(icon, name = '') {
@@ -1731,6 +1788,7 @@
       document.getElementById('stat-atk').textContent = eff.atk;
       document.getElementById('stat-def').textContent = eff.def;
       document.getElementById('act-heal').textContent = `🍯 蜂蜜補血 (${state.honey})`;
+      if (typeof syncAudioToggles === 'function') syncAudioToggles();
     }
 
     // 任何蓋在遊戲上的視窗打開時，暫停森林與路標遠征（敵人不會在背景攻擊）
@@ -1830,7 +1888,7 @@
       { av: '🐆', sp: '黑豹 巴希拉', q: '你被困在冷洞裡，要怎麼求救？', ok: '用叢林通用語，請飛鳶帶口訊給卡阿', no: ['一直哭，什麼都不說', '自己從高牆跳下去'], good: '聰明！正確傳遞口訊，夥伴就能來救你！', hint: '想想看，誰可以飛到外面幫你傳話？' },
       { av: '🐘', sp: '大象 哈帝', q: '大旱災時大家都要喝水，在水邊應該怎麼做？', ok: '大家輪流喝水，不在水邊打架', no: ['搶最好的位置先喝', '把水弄髒，不讓別人喝'], good: '沒錯！這就是「水邊停戰」的規律！', hint: '水很少的時候，怎麼做大家才都喝得到？' },
       { av: '🐺', sp: '毛克利', q: '從村莊拿到「紅花」（火）時，最重要的是什麼？', ok: '小心用火，要有大人陪同', no: ['拿著火到處揮舞', '把火丟進草叢看看'], good: '很好！用火一定要注意安全！', hint: '火很危險，用的時候需要誰在旁邊？' },
-      { av: '👩', sp: '美修娃', q: '住在村莊裡，你可以怎麼幫忙大家？', ok: '主動放牧水牛、幫忙做家事', no: ['整天躺著等吃飯', '拿別人的東西不問'], good: '謝謝你！日行一善就是這樣！', hint: '童軍每天都要做一件什麼事？' },
+      { av: '👩', sp: '梅蘇亞', q: '住在村莊裡，你可以怎麼幫忙大家？', ok: '主動放牧水牛、幫忙做家事', no: ['整天躺著等吃飯', '拿別人的東西不問'], good: '謝謝你！日行一善就是這樣！', hint: '童軍每天都要做一件什麼事？' },
       { av: '🐺', sp: '灰狼兄弟', q: '要南北夾攻邪漢，第一步要先做什麼？', ok: '看清楚方位，和夥伴分工合作', no: ['一個人先衝進峽谷', '不管方向到處亂跑'], good: '對！認清方位、團隊合作就能成功！', hint: '要夾攻，大家得先知道自己要去哪個方向。' },
       { av: '🐺', sp: '毛克利', q: '有人在村子裡說你的壞話，你會怎麼做？', ok: '保持冷靜，誠實把事情說清楚', no: ['也去說他的壞話', '生氣地動手打人'], good: '你真勇敢！誠實和冷靜最有力量！', hint: '童軍規律說：不說謊話。誠實會怎麼做呢？' },
       { av: '🐍', sp: '白眼鏡蛇', q: '這根閃亮的象牙鉤是寶物，你要怎麼做？', ok: '不貪心，把它放回原來的地方', no: ['偷偷帶回家', '拿去跟大家炫耀'], good: '了不起！不貪心的小狼最可靠！', hint: '這不是你的東西喔，應該怎麼處理？' },
@@ -1946,7 +2004,7 @@
       { icon: '🐍', name: '大蟒蛇 卡阿' },
       { icon: '🐘', name: '大象 哈帝' },
       { icon: '🐆', name: '黑豹 巴希拉' },
-      { icon: '👩', name: '美修娃' },
+      { icon: '👩', name: '梅蘇亞' },
       { icon: '🐃', name: '灰狼與水牛' },
       { icon: '⚖️', name: '村莊長老' },
       { icon: '💎', name: '古城秘寶室' },
@@ -4633,6 +4691,7 @@
     document.querySelectorAll('.grade-opt').forEach(btn => btn.addEventListener('click', () => {
       selectedEasy = btn.getAttribute('data-grade') === 'easy';
       document.getElementById('grade-warn').classList.add('hidden');
+      syncAudioToggles();
       if (selectedEasy) Speech.say('你選了語音輕鬆版，我會把故事和題目唸給你聽喔！', true);
       Sfx.blip();
       paintGradeOpts();
@@ -4646,6 +4705,7 @@
       selectedSquad = state.squad || '棕小隊';
       selectedTalent = state.talent || 'service';
       selectedEasy = null; // 新冒險一定要自己選版本，不預設
+      syncAudioToggles();
       document.getElementById('grade-warn').classList.add('hidden');
       paintGradeOpts();
       document.querySelectorAll('.squad-opt').forEach(b => {
@@ -5145,6 +5205,8 @@
     document.getElementById('btn-setup-cancel').addEventListener('click', () => {
       document.getElementById('setup-modal').classList.add('hidden');
       document.getElementById('setup-modal').classList.remove('flex');
+      selectedEasy = null;
+      syncAudioToggles();
     });
     document.getElementById('btn-open-story-from-bag').addEventListener('click', () => {
       bagModal.classList.add('hidden');
@@ -5254,11 +5316,30 @@
     });
     window.addEventListener('blur', () => keysDown.clear());
 
-    document.getElementById('btn-sound').textContent = Sfx.enabled ? '🔊' : '🔇';
-    document.getElementById('btn-sound').addEventListener('click', (e) => {
-      const on = Sfx.toggle();
+    function syncAudioToggles() {
+      const soundBtn = document.getElementById('btn-sound');
+      const ttsBtn = document.getElementById('btn-tts');
+      if (!soundBtn || !ttsBtn) return;
+      const soundOn = !!Sfx.enabled;
+      const ttsOn = !!Tts.enabled;
+      soundBtn.textContent = soundOn ? '🔊' : '🔇';
+      soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+      soundBtn.setAttribute('aria-label', soundOn ? '音效：開啟' : '音效：關閉');
+      soundBtn.title = soundOn ? '音效：開啟' : '音效：關閉';
+      ttsBtn.textContent = ttsOn ? '🗣️' : '🙊';
+      ttsBtn.setAttribute('aria-pressed', ttsOn ? 'true' : 'false');
+      ttsBtn.setAttribute('aria-label', ttsOn ? '朗讀：開啟' : '朗讀：關閉');
+      ttsBtn.title = ttsOn ? '朗讀：開啟' : '朗讀：關閉';
+    }
+    syncAudioToggles();
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      Sfx.toggle();
+      syncAudioToggles();
+    });
+    document.getElementById('btn-tts').addEventListener('click', () => {
+      const on = Tts.toggle();
       if (!on) Speech.stop();
-      e.currentTarget.textContent = on ? '🔊' : '🔇';
+      syncAudioToggles();
     });
     document.getElementById('btn-tutorial').addEventListener('click', () => {
       if (topModalOpen()) return;
