@@ -541,7 +541,7 @@ export function stepBeaconGame(dt) {
             finishMiniGame(`實作闖關通過！你成功點亮 ${lit} 座試煉路標！`);
             return;
           }
-          s.boss = { x: s.W / 2, y: s.W / 2, r: 30, hp: live.state.easy ? 110 : 170, maxHp: live.state.easy ? 110 : 170, frozen: 0, shootCd: live.state.easy ? 2.2 : 1.5 };
+          s.boss = { x: s.W / 2, y: s.W / 2, r: 30, hp: live.state.easy ? 100 : 130, maxHp: live.state.easy ? 100 : 130, frozen: 0, shootCd: live.state.easy ? 2.4 : 1.9 };
           s.compassTimer = 4.0;
           document.getElementById('mg-progress').textContent = '👑 Boss戰';
           document.getElementById('mg-sub').textContent = '⚠️ 迷霧守護者現身！閃避紫球並擊敗它！';
@@ -889,7 +889,7 @@ export function handleKnotChoice(i) {
     s.mistakes++;
     Sfx.hit();
     // 「結繩判定放寬」技能章：答錯後提示正確的下一步
-    s.hint = getBadgeBuffs().knotForgive > 0 || s.mistakes >= (live.state.easy ? 2 : 3);
+    s.hint = getBadgeBuffs().knotForgive > 0 || s.mistakes >= 2;
     renderKnot(`❌ 這一步還沒到喔！先想想：${k.mnemonic.replace('口訣：', '')}`, false);
   }
 }

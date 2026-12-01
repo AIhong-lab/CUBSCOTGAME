@@ -127,15 +127,14 @@ export function renderBagTab() {
       <div class="p-3 rounded-xl bg-amber-500/20 border border-amber-300/50 space-y-1.5">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <div class="font-black text-sm text-amber-300">📘 幼童軍 5 級進程（目前：${curRank}）</div>
-            <div class="text-[11px] text-emerald-100 mt-0.5">一次專心過一級：剛入團（第 1～2 篇）→ 羚羊（Lv.4＋第 3 篇）→ 狼（Lv.10＋第 5 篇）→ 鹿（Lv.20＋第 8 篇）→ 豹（Lv.30＋第 11 篇）</div>
+            <div class="font-black text-sm text-amber-300">📘 進程收集冊（目前：${curRank}）</div>
+            <div class="text-[11px] text-emerald-100 mt-0.5">想做再做，不會擋住故事！一級全部完成，才會打開下一級：剛入團 → 羚羊 → 狼 → 鹿 → 豹</div>
           </div>
           <div class="text-right shrink-0">
             <div class="font-black text-base text-amber-300">${doneTotal}/${PROGRESS_ITEMS.length}</div>
             <div class="text-[10px] font-bold text-emerald-200">Lv.${live.state.level}</div>
           </div>
         </div>
-        ${(live.state.pendingProgressCount || 0) > 0 ? `<div class="px-2.5 py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-300/50 text-[11px] font-black text-emerald-200">⬆️ 你剛剛升級了！請點下方「⚡ 挑戰核章」完成本級進程（剩餘提醒 ${live.state.pendingProgressCount} 次）</div>` : ''}
         ${!nextGate.ok ? `<div class="px-2.5 py-1.5 rounded-lg bg-rose-500/25 border border-rose-300/50 text-[11px] font-black text-rose-200">🔒 第 ${live.state.stageIdx + 1} 篇故事線鎖定中：需完成【${nextGate.gate.reqRank}】全部進程並達 Lv.${nextGate.gate.minLv}</div>` : ''}
       </div>
     `;
@@ -154,7 +153,7 @@ export function renderBagTab() {
             </div>
             <span class="text-xs font-black px-2 py-0.5 rounded-full shrink-0 ${allDone ? 'bg-emerald-500 text-emerald-950' : access.ok ? 'bg-amber-400/25 text-amber-200' : 'bg-white/10 text-white/60'}">${done}/${items.length}${allDone ? ' ✓' : ''}</span>
           </div>
-          ${!access.ok && !allDone ? `<div class="text-[11px] font-bold text-rose-300">🔒 尚未解鎖：${access.reason}（可先升級或完成前一級進程）</div>` : ''}
+          ${!access.ok && !allDone ? `<div class="text-[11px] font-bold text-rose-300">🔒 尚未解鎖：${access.reason}</div>` : ''}
           <div class="space-y-1.5">
             ${items.map(it => {
               const ok = live.state.completedProgress.includes(it.id);
@@ -504,7 +503,7 @@ document.querySelectorAll('.grade-opt').forEach(btn => btn.addEventListener('cli
   live.selectedEasy = btn.getAttribute('data-grade') === 'easy';
   document.getElementById('grade-warn').classList.add('hidden');
   if (typeof api.syncAudioToggles === 'function') api.syncAudioToggles();
-  if (live.selectedEasy) Speech.say('你選了語音輕鬆版，我會把故事和題目唸給你聽喔！', true);
+  if (live.selectedEasy) Speech.say('好的！我會把故事和題目唸給你聽喔！', true);
   Sfx.blip();
   paintGradeOpts();
 }));
@@ -542,13 +541,15 @@ export function openSetupModal(onConfirm) {
       warn.classList.remove('hidden');
       warn.scrollIntoView({ block: 'center', behavior: 'smooth' });
       Sfx.hit();
-      Speech.say('請先選一個版本。不會讀字的小狼，請選語音輕鬆版。', true);
+      Speech.say('請先選你是幾年級。', true);
       return;
     }
     const nm = nameInput.value.trim() || '毛克利';
     modal.classList.add('hidden');
     modal.classList.remove('flex');
-    onConfirm(nm, live.selectedSquad, live.selectedTalent);
+    // 簡單版：天賦不用另外選，跟著小隊走
+    const SQUAD_TALENT = { '棕小隊': 'craft', '黑小隊': 'fitness', '灰小隊': 'fitness', '藍小隊': 'service' };
+    onConfirm(nm, live.selectedSquad, SQUAD_TALENT[live.selectedSquad] || 'service');
   };
 }
 
@@ -626,58 +627,36 @@ live.tutStep = 0;
 live.tutOnFinish = null;
 
 export function getTutorialSteps() {
-  const tObj = TALENTS[live.state.talent] || TALENTS.service;
   return [
     {
-      badge: '步驟 1 / 5・自由探索',
+      badge: '步驟 1 / 3・走迷宮',
       icon: '🕹️',
-      title: '滑動搖桿，自由穿梭森林岔路！',
-      desc: `森林變成了樹籬迷宮！在畫面按住拖曳「虛擬搖桿」（或用鍵盤 WASD / 方向鍵）360° 自由走動，找出通往任務角色的路。越後面的篇章迷宮越大${live.state.easy ? '（5×5 → 6×6 → 7×7）' : '（7×7 → 8×8 → 9×9）'}！`,
+      title: '按住畫面拖曳，就能走路！',
+      desc: '在森林迷宮裡找到發光的任務角色（❗），就能聽故事。電腦可以用方向鍵。',
       tips: [
-        '🪧 靠近「林間路標／古樹路標」自動點亮，驅散大片迷霧並補血！',
-        '🧭 迷路時點右下角「定向指引」，金色導引線會幫你帶路！',
-        '🎁 岔路盡頭藏著森林蜂蜜與秘寶箱，記得去探索！'
+        '🧭 迷路了？按右下角「定向指引」，金色虛線會帶你走。',
+        '🪧 路過發光的路標會自動點亮，還會補體力。'
       ]
     },
     {
-      badge: '步驟 2 / 5・天賦與技能章樹',
-      icon: '🌳',
-      title: `你的【${tObj.icon} ${tObj.name}】決定技能樹走向！`,
-      desc: `你的天賦決定「${tObj.trackName}」的成長方向！技能章不能一開始就選，而是在探索路標、開寶箱或破關升級時「隨機觸發奇遇考驗」！`,
+      badge: '步驟 2 / 3・過關',
+      icon: '⭐',
+      title: '聽完故事，答題或玩團康就過關！',
+      desc: '每一篇都會有 3 題小問答，或一個團康小遊戲。答錯沒關係，會再給你一次機會。',
       tips: [
-        '🎲 冒險途中隨機觸發技能章奇遇 → 通過「實作闖關＋2 題專屬問答」就能正式升級！',
-        '⚡ 全部 26 枚技能章各自加強不同能力（移速、視野、火把傷害、暴擊、繩結束縛、冷卻等）！',
-        '🌳 隨時可在「🎖️ 榮譽帶 → 🌳 技能章樹」查看你的成長分支與已啟動加成！'
+        '🐾 遇到角色時要幫小狼做選擇，選對可以拿到蜂蜜！',
+        '🏅 冒險途中有時會遇到「技能章奇遇」，想挑戰就挑戰，不想也可以按「稍後」。'
       ]
     },
     {
-      badge: '步驟 3 / 5・升級與 5 級進程關卡',
-      icon: '📘',
-      title: '每次升級完成 1 項進程，解鎖完整故事！',
-      desc: '進程依等級與故事線分階段開放：剛入團（第 1～2 篇）→ 羚羊 Lv.4＋第 3 篇 → 狼 Lv.10＋第 5 篇 → 鹿 Lv.20＋第 8 篇 → 豹 Lv.30＋第 11 篇！一次只能專心過一級。',
-      tips: [
-        '🔒 如果一直沒通過目前進程，雖然還能繼續升級，但級別會停在原地、無法解鎖下一段主線故事！',
-        '⚡ 破關或鍛鍊升級後，記得點「🎖️ 榮譽帶 → 📘 進程核章」挑戰過關！'
-      ]
-    },
-    {
-      badge: '步驟 4 / 5・4 款互動團康',
-      icon: '🎮',
-      title: '邊玩邊練幼童軍真功夫！',
-      desc: '冒險途中與右上角「🎮 團康」練習場，內建 4 款專屬互動玩法：',
-      tips: [
-        '🔥 路標遠征：自由走位＋自動攻擊＋定向/繩結/急救三技能（鍵盤 1/2/3）打敗迷霧守護者！',
-        '🪢 結繩步驟・🧭 八方位羅盤・🔍 金氏記憶：每一款都受你的技能章樹加成！'
-      ]
-    },
-    {
-      badge: '步驟 5 / 5・小狼宣誓出發',
+      badge: '步驟 3 / 3・出發',
       icon: '🐺',
       title: `歡迎加入【${escapeHtml(live.state.squad || '棕小隊')}】，${escapeHtml(live.state.playerName || '毛克利')}！`,
-      desc: '阿克拉：「小狼們，準備好喊出幼童軍大吼聲 DYB（盡我所能），展開《叢林奇談》大冒險了嗎？」',
+      desc: '一篇接一篇，把 12 篇《叢林奇談》都走完吧！',
       isFinal: true,
       tips: [
-        '💡 隨時可點右上角「❓」再次打開本教學，或點「🎖️ 榮譽帶 → 🎓 證書」查看榮譽證書！'
+        '🎖️ 「榮譽帶」裡可以蒐集進程章和技能章，想做再做，不會擋住故事。',
+        '❓ 忘記怎麼玩？按右上角「❓」再看一次。'
       ]
     }
   ];

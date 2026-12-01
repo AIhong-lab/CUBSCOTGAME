@@ -306,64 +306,44 @@
           <div class="text-center">
             <div class="text-3xl mb-1">🐺</div>
             <h2 class="text-xl font-black text-amber-300">小狼入團報到</h2>
-            <p class="text-xs text-emerald-100/90 mt-1">輸入你的名字並選擇小隊，獲得專屬天賦與通關證書！</p>
+            <p class="text-xs text-emerald-100/90 mt-1">寫名字、選年級和小隊，就可以出發囉！</p>
           </div>
           <div>
             <label for="setup-name" class="block text-xs font-bold text-amber-200 mb-1">小狼姓名（或綽號）</label>
             <input id="setup-name" type="text" maxlength="12" placeholder="例如：毛克利、王小明" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 text-emerald-950 font-black text-sm border-2 border-amber-300 focus:outline-none" />
           </div>
           <div>
-            <div class="text-xs font-bold text-amber-200 mb-1.5">先選版本（之後可在「🎖️ 榮譽帶 → 🎒 冒險道具」切換）</div>
+            <div class="text-xs font-bold text-amber-200 mb-1.5">你幾年級？（之後可以在「🎖️ 榮譽帶 → 🎒 冒險道具」切換）</div>
             <div class="grid grid-cols-2 gap-2">
               <button data-grade="easy" type="button" class="grade-opt p-2.5 rounded-xl border-2 border-white/20 bg-white/10 text-left transition">
-                <div class="font-black text-sm text-amber-200">🐣 語音輕鬆版</div>
-                <div class="text-[11px] text-emerald-100">推薦小一～小三・會唸給你聽・大字・2 選 1</div>
+                <div class="font-black text-sm text-amber-200">🐣 小一～小三</div>
+                <div class="text-[11px] text-emerald-100">會唸給你聽・2 選 1・迷宮小</div>
               </button>
               <button data-grade="normal" type="button" class="grade-opt p-2.5 rounded-xl border-2 border-white/20 bg-white/10 text-left transition">
-                <div class="font-black text-sm text-amber-200">🐺 標準探險版</div>
-                <div class="text-[11px] text-emerald-100">推薦小四～小六・3 選 1・迷宮比較大</div>
+                <div class="font-black text-sm text-amber-200">🐺 小四～小六</div>
+                <div class="text-[11px] text-emerald-100">3 選 1・迷宮比較大</div>
               </button>
             </div>
-            <div id="grade-warn" class="hidden mt-1.5 text-xs font-black text-rose-300">👆 請先選一個版本再出發（不會讀字的小狼選「語音輕鬆版」）</div>
+            <div id="grade-warn" class="hidden mt-1.5 text-xs font-black text-rose-300">👆 請先選年級再出發</div>
           </div>
           <div>
-            <div class="text-xs font-bold text-amber-200 mb-1.5">選擇你的小隊（天賦加成）</div>
+            <div class="text-xs font-bold text-amber-200 mb-1.5">選你的小隊</div>
             <div id="setup-squads" class="grid grid-cols-2 gap-2">
               <button data-squad="棕小隊" type="button" class="squad-opt p-2.5 rounded-xl border-2 border-amber-400 bg-amber-500/25 text-left transition">
                 <div class="font-black text-sm text-amber-200">🟤 棕小隊</div>
-                <div class="text-[11px] text-emerald-100">⚔️ 勇氣 +4</div>
+                <div class="text-[11px] text-emerald-100">⚔️ 勇氣型・巧手技能章</div>
               </button>
               <button data-squad="黑小隊" type="button" class="squad-opt p-2.5 rounded-xl border-2 border-white/20 bg-white/10 text-left transition">
                 <div class="font-black text-sm text-slate-200">⚫ 黑小隊</div>
-                <div class="text-[11px] text-emerald-100">👟 移速 +10%</div>
+                <div class="text-[11px] text-emerald-100">👟 跑得快・體能技能章</div>
               </button>
               <button data-squad="灰小隊" type="button" class="squad-opt p-2.5 rounded-xl border-2 border-white/20 bg-white/10 text-left transition">
                 <div class="font-black text-sm text-gray-200">⚪ 灰小隊</div>
-                <div class="text-[11px] text-emerald-100">🛡️ 智慧 +4・HP +15</div>
+                <div class="text-[11px] text-emerald-100">🛡️ 耐打型・體能技能章</div>
               </button>
               <button data-squad="藍小隊" type="button" class="squad-opt p-2.5 rounded-xl border-2 border-white/20 bg-white/10 text-left transition">
                 <div class="font-black text-sm text-sky-200">🔵 藍小隊</div>
-                <div class="text-[11px] text-emerald-100">🍯 蜂蜜 +2・急救強化</div>
-              </button>
-            </div>
-          </div>
-          <div>
-            <div class="text-xs font-bold text-amber-200 mb-1.5">選擇你的天賦（決定技能章專精走向）</div>
-            <div id="setup-talents" class="grid grid-cols-3 gap-1.5">
-              <button data-talent="service" type="button" class="talent-opt p-2 rounded-xl border-2 border-emerald-400 bg-emerald-500/25 text-center transition">
-                <div class="text-xl">🤝</div>
-                <div class="font-black text-xs text-emerald-200 mt-0.5">服務天賦</div>
-                <div class="text-[10px] text-emerald-100/90 leading-tight mt-0.5">服務類 8 章<br/>急救回血+12</div>
-              </button>
-              <button data-talent="fitness" type="button" class="talent-opt p-2 rounded-xl border-2 border-white/20 bg-white/10 text-center transition">
-                <div class="text-xl">🏃</div>
-                <div class="font-black text-xs text-amber-200 mt-0.5">體能天賦</div>
-                <div class="text-[10px] text-emerald-100/90 leading-tight mt-0.5">健身類 9 章<br/>移速+14%・HP+20</div>
-              </button>
-              <button data-talent="craft" type="button" class="talent-opt p-2 rounded-xl border-2 border-white/20 bg-white/10 text-center transition">
-                <div class="text-xl">🎨</div>
-                <div class="font-black text-xs text-sky-200 mt-0.5">巧手天賦</div>
-                <div class="text-[10px] text-emerald-100/90 leading-tight mt-0.5">技巧類 9 章<br/>傷害+5・冷卻-15%</div>
+                <div class="text-[11px] text-emerald-100">🍯 急救型・服務技能章</div>
               </button>
             </div>
           </div>

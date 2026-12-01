@@ -48,11 +48,11 @@ export const PROGRESS_ITEMS = [
 // 1~4 級：剛入團（最基本）｜4 級以上：羚羊級｜10 級以上：狼級｜20 級以上：鹿級｜30 級以上：豹級
 export const RANK_DEFS = [
   // openStage：要進入這一級的故事線（第 N 篇）才開放，避免兩級在同一次核完
-  { rank: '剛入團', minLv: 1,  prev: null,    openStage: 0,  badge: '🐾', desc: 'Lv.1 起・第 1～2 篇' },
-  { rank: '羚羊級', minLv: 4,  prev: '剛入團', openStage: 2,  badge: '🦌', desc: 'Lv.4＋進入第 3 篇開放' },
-  { rank: '狼級',   minLv: 10, prev: '羚羊級', openStage: 4,  badge: '🐺', desc: 'Lv.10＋進入第 5 篇開放' },
-  { rank: '鹿級',   minLv: 20, prev: '狼級',   openStage: 7,  badge: '🫎', desc: 'Lv.20＋進入第 8 篇開放' },
-  { rank: '豹級',   minLv: 30, prev: '鹿級',   openStage: 10, badge: '🐆', desc: 'Lv.30＋進入第 11 篇開放' }
+  { rank: '剛入團', minLv: 1,  prev: null,    openStage: 0,  badge: '🐾', desc: '第 1 級' },
+  { rank: '羚羊級', minLv: 4,  prev: '剛入團', openStage: 2,  badge: '🦌', desc: '第 2 級' },
+  { rank: '狼級',   minLv: 10, prev: '羚羊級', openStage: 4,  badge: '🐺', desc: '第 3 級' },
+  { rank: '鹿級',   minLv: 20, prev: '狼級',   openStage: 7,  badge: '🫎', desc: '第 4 級' },
+  { rank: '豹級',   minLv: 30, prev: '鹿級',   openStage: 10, badge: '🐆', desc: '第 5 級' }
 ];
 
 // 12 篇故事線的進程關卡門檻（未通過該進程會停留在原進程，無法進入後續故事線）

@@ -208,22 +208,14 @@ export function completeChapter() {
   const spTotalGain = 1 + progSp;
   const outroLines = [
     ...st.outro,
-    { av: '⬆️', sp: '升級與進程提醒', txt: `冒險升級到 Lv.${live.state.level}（目前級別：${api.getCurrentEarnedRank()}）。記得完成 1 項「📘 進程核章」，探索森林時也可能遇到技能章奇遇喔！` }
+    { av: '⬆️', sp: '升級了！', txt: `你升到 Lv.${live.state.level} 了！想蒐集進程章，可以打開「🎖️ 榮譽帶」，想做再做喔。` }
   ];
 
   api.startDialogue(outroLines, () => {
     if (live.state.stageIdx >= STAGES.length - 1) {
-      if (!api.isRankCompleted('豹級')) {
-        api.showOverlay('🐆', `最終試煉・Lv.${live.state.level}`, '完成豹級進程領取傳奇證書！', '你已完成 12 篇《叢林奇談》主線！只要把「豹級」6 項進程全部核章通過，就能正式成為傳奇豹級小狼並領取證書！', '📘 前往完成豹級進程', () => {
-          overlay.classList.add('hidden');
-          live.activeBagTab = 'progress';
-          api.openBagModal();
-        });
-        return;
-      }
       live.mode = 'victory';
       ovStoryBtn.classList.remove('hidden');
-      api.showOverlay('👑', '《叢林奇談》12 篇全破・豹級傳奇', `Lv.${live.state.level} 豹級傳奇小狼・${live.state.playerName || '毛克利'}`, `恭喜【${live.state.squad || '棕小隊'}】的你完成全部 12 篇史詩故事與 5 級幼童軍進程！快領取專屬通關證書或開啟完整故事書回味！`, '🎓 領取專屬通關證書', () => {
+      api.showOverlay('👑', '《叢林奇談》12 篇全破', `Lv.${live.state.level} 叢林小狼・${live.state.playerName || '毛克利'}`, `恭喜【${live.state.squad || '棕小隊'}】的你完成全部 12 篇《叢林奇談》！快領取專屬通關證書，或打開完整故事書回味！`, '🎓 領取專屬通關證書', () => {
         api.openCertModal();
       });
     } else {
@@ -234,16 +226,11 @@ export function completeChapter() {
       live.state.chaptersSinceBadge = (live.state.chaptersSinceBadge || 0) + 1;
       const badgeChance = live.state.chaptersSinceBadge >= 2 ? 1.0 : 0.65;
       const showProgStep = () => {
-        const g = api.checkChapterGate(nextIdx);
-        const title = g.ok ? '每次升級都要完成 1 項進程！' : `第 ${nextIdx + 1} 篇要先完成【${g.gate.reqRank}】進程！`;
-        const sub = g.ok
-          ? `你目前級別是「${api.getCurrentEarnedRank()}」。請先到「📘 進程核章」挑戰過關，再從小黃本按「繼續」出發第 ${nextIdx + 1} 篇！`
-          : `【${g.gate.reqRank}】進程目前完成 ${g.doneCnt} / ${g.totalCnt} 項${g.lvOk ? '' : `，而且要升到 Lv.${g.gate.minLv}`}。全部核章後才能進入第 ${nextIdx + 1} 篇，點下面的按鈕馬上去小黃本！`;
-        const btn = g.ok ? '📘 前往完成進程核章' : `📘 前往【${g.gate.reqRank}】進程核章（${g.doneCnt}/${g.totalCnt}）`;
-        api.showOverlay(g.ok ? '⬆️' : '📘', `升級 Lv.${live.state.level}！`, title, sub, btn, () => {
+        const nextSt = STAGES[nextIdx];
+        const nextName = (nextSt.chapter.split('｜')[1] || nextSt.chapter).replace(/（.*）/, '');
+        api.showOverlay('🎉', `第 ${nextIdx} 篇完成！`, `升到 Lv.${live.state.level}！`, `下一篇：《${nextName}》。想蒐集進程章或技能章，隨時可以打開「🎖️ 榮譽帶」。`, `🚀 出發第 ${nextIdx + 1} 篇`, () => {
           overlay.classList.add('hidden');
-          live.activeBagTab = 'progress';
-          api.openBagModal();
+          api.startChapter(nextIdx);
         });
       };
       if (!api.maybeTriggerRandomBadgeEvent(badgeChance, `破關升級 Lv.${live.state.level} 時`, showProgStep)) {

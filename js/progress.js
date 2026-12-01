@@ -15,12 +15,6 @@ export function canAttemptRank(rankName) {
   if (def.prev && !isRankCompleted(def.prev)) {
     return { ok: false, reason: `需先完成【${def.prev}】全部進程` };
   }
-  if ((live.state.level || 1) < def.minLv) {
-    return { ok: false, reason: `需先升到 Lv.${def.minLv} 以上` };
-  }
-  if ((live.state.reachedStage || 0) < def.openStage) {
-    return { ok: false, reason: `要先出發第 ${def.openStage + 1} 篇（${def.rank}故事線）才開放` };
-  }
   return { ok: true, reason: '' };
 }
 
@@ -33,7 +27,11 @@ export function getCurrentEarnedRank() {
   return '剛入團';
 }
 
+// 簡單版：故事永遠不會被進程或等級擋住（進程改成自由蒐集）
 export function checkChapterGate(idx) {
+  return { ok: true };
+}
+export function checkChapterGateStrict(idx) {
   const gate = CHAPTER_GATES[idx];
   if (!gate) return { ok: true };
   const rankOk = isRankCompleted(gate.reqRank);
@@ -52,7 +50,6 @@ export function gainLevels(amount, reasonText) {
     live.state.maxHp += actualGain * 5;
     live.state.atk += actualGain * 1;
     live.state.def += Math.ceil(actualGain * 0.6);
-    live.state.pendingProgressCount = (live.state.pendingProgressCount || 0) + 1;
   }
   api.saveProgress();
   api.updateHud();

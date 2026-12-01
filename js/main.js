@@ -303,7 +303,7 @@ export function showTitleScreen() {
       const lastCleared = live.state.cleared.lastIndexOf(true);
       live.state.reachedStage = Math.max(0, lastCleared);
     }
-    if (live.state.cleared.every(Boolean) && api.isRankCompleted('豹級')) {
+    if (live.state.cleared.every(Boolean)) {
       api.updateHud();
       live.mode = 'victory';
       ovStoryBtn.classList.remove('hidden');
@@ -318,7 +318,7 @@ export function showTitleScreen() {
           api.openTutorialModal(() => startChapter(0));
         });
       };
-      api.showOverlay('👑', '《叢林奇談》12 篇全破・豹級傳奇', `Lv.${live.state.level} 豹級傳奇小狼・${live.state.playerName || '毛克利'}`, '你已經完成全部冒險！可以再看一次證書、重溫故事，或重新開始一段新的冒險。', '🎓 查看通關證書', () => api.openCertModal());
+      api.showOverlay('👑', '《叢林奇談》12 篇全破', `Lv.${live.state.level} 叢林小狼・${live.state.playerName || '毛克利'}`, '你已經完成全部冒險！可以再看一次證書、重溫故事，或重新開始一段新的冒險。', '🎓 查看通關證書', () => api.openCertModal());
       return;
     }
     api.updateHud();
@@ -339,7 +339,7 @@ export function showTitleScreen() {
     });
   } else {
     api.updateHud();
-    api.showOverlay('🐺', '自由探索 × 技能章樹 × 新手教學', '叢林奇談：幼童軍探險 RPG', '拖曳搖桿自由穿梭岔路與路標！選擇天賦點亮專屬技能章樹，26 枚技能章各自強化不同能力，還有 5 級 28 項進程核章與新手引導！', '開始冒險 🚀', () => {
+    api.showOverlay('🐺', '走迷宮・聽故事・答題過關', '叢林奇談：幼童軍探險 RPG', '跟著毛克利走進森林，一篇一篇完成 12 篇《叢林奇談》！', '開始冒險 🚀', () => {
       Sfx.startBgm();
       api.openSetupModal((nm, sq, tl) => {
         api.resetState(nm, sq, tl);
